@@ -1,0 +1,29 @@
+import * as THREE from 'three'
+import { AIR, U } from './gl'
+export const NIGHT = { uWarm: { value: 0 }, uFlash: { value: new THREE.Vector3() } }
+/** Where the camp is: 3.9 miles from the pad, straight out along z. */
+export const CAMP = 6276
+export const FLATS = { uRefl: { value: null as THREE.Texture | null }, uRes: { value: new THREE.Vector2(1, 1) }, uRip: { value: 1 }, uLag: { value: 1 }, uPulse: { value: 0 } }
+/** Ground and water in one: tidal flats around the pad, the river and its banks by the camp. */
+export function makeFlats() {
+  const m = new THREE.ShaderMaterial({ uniforms: { ...U, ...FLATS, ...NIGHT }, vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: `precision highp float; varying vec3 vW; uniform vec3 uSun, uSunC, uFp, uFc; uniform sampler2D uNoise, uRefl; uniform vec2 uRes; uniform float uMir, uT, uRip, uLag, uPulse, uWarm; uniform vec3 uFlash;` + AIR + `
+    vec4 N(vec2 p) { return texture2D(uNoise, p); }
+    float fb(vec2 p) { return N(p).b * .5 + N(p * 2.7 + .3).b * .3 + N(p * 7.9 + .6).a * .2; }
+    void main() {
+      vec3 V = vW - cameraPosition; vec3 d = normalize(V); float t = -cameraPosition.y / min(d.y, -1e-5); vec2 p = cameraPosition.xz + d.xz * t; float foot = t * fwidth(d.y) / max(.0005, -d.y), near = smoothstep(9., .4, foot);
+      float camp = smoothstep(${CAMP - 1500}., ${CAMP - 1200}., p.y);
+      // how wet it is here: 1 is standing water. Far away the puddles blur together instead of flickering.
+      mat2 rt = mat2(.80, .60, -.60, .80); vec2 pr = rt * p; float big = N(p * .00093).b * .5 + N(pr * .0023 + .37).b * .5, mid = N(pr * .0079 + 3.).b * .55 + N(p * .021 + .6).b * .30 + N(pr * .067).b * .15, pw = .035 + min(.40, foot * .012), lv = big * .62 + mid * .38 + uLag * .34 * smoothstep(620., 140., length(p - vec2(0., 60.))) - .06, lag = smoothstep(.5 - pw, .5 + pw, lv);
+      float bank = (p.y - ${CAMP}.) + (N(p.xx * vec2(.0031, .0017)).b - .5) * 16., river = smoothstep(-9., -13., bank) * smoothstep(-132., -126., bank + (N(p.xx * vec2(.004, .002) + .4).b - .5) * 10.);
+      float wet = mix(lag, river, camp);
+      // dry ground: salt, sand, mud and thin grass
+      float g1 = fb(p * .045), g2 = fb(p * .37 + 1.7), g3 = N(p * 1.9).a; vec3 sand = mix(vec3(.350, .312, .252), vec3(.430, .392, .330), g1), mud = vec3(.235, .208, .170), grass = mix(vec3(.118, .124, .058), vec3(.215, .195, .100), g2 * .7 + g3 * .3); float veg = smoothstep(.40, .66, N(pr * .0041 + .7).b * .6 + g1 * .4), gr = mix(veg * .75 * smoothstep(.46, .36, lv), smoothstep(-14., -5., bank) * .85 + smoothstep(-126., -140., bank) * .8, camp);
+      vec3 dry = mix(mix(sand, mud, smoothstep(.42, .62, g1 * .5 + mid * .5)), grass, clamp(gr, 0., 1.)) * (.72 + .56 * mix(.5, g2 * .6 + g3 * .4, near)); float edge = smoothstep(0., .5, wet) * (1. - smoothstep(.5, 1., wet)); dry *= 1. - .34 * smoothstep(.40, .50, lv) * (1. - camp); dry = mix(dry, dry * .55, max(edge, smoothstep(.0, .45, wet)) * camp);
+      if (camp > .5) { vec2 q = p - vec2(0., 6276.); float lot = smoothstep(-6.6, -5.4, q.y + g1 * 1.2) * smoothstep(46., 34., q.y + g1 * 8.) * smoothstep(36., 28., abs(q.x) + g1 * 5.); float st = N(p * 3.1).a * .55 + N(p * 7.7 + .2).a * .45; dry = mix(dry, mix(vec3(.30, .285, .262), vec3(.47, .455, .43), st) * (.80 + .4 * g2), lot); } float pad = smoothstep(74., 70., max(abs(p.x), abs(p.y))) * (1. - uLag); dry = mix(dry, vec3(.235, .232, .225) * (.78 + .4 * g2) * (1. - .25 * smoothstep(.02 + foot, 0., min(abs(fract(p.x / 9.) - .5), abs(fract(p.y / 9.) - .5)) * 9.)), pad); wet *= 1. - pad;
+      vec3 n = normalize(vec3((g2 - .5) * .24 * near, 1., (g3 - .5) * .24 * near)); vec3 L = normalize(uSun); vec3 E = airD(n) * 3.14159 + uSunC * max(dot(n, L), 0.); vec3 f = uFp - vec3(p.x, 0., p.y); float fd = length(f); E += uFc * max(.06, f.y / fd) * 3.14159 / (1. + fd * fd * .0009); if (camp > .5) { vec2 c0 = p - vec2(0., 6276.); for (int i = 0; i < 3; i++) { vec2 l = c0 - vec2(i == 0 ? -6.4 : i == 1 ? .4 : 7.2, 1.2); E += vec3(1., .56, .24) * uWarm * 5.2 / (1. + dot(l, l) * .15); } E += uFlash * 1.5; } vec3 c = dry / 3.14159 * E;
+      // water: small ripples, mirror of what stands in it, sky elsewhere
+      if (wet > .002) { float rp = uRip * mix(1., 1.9, camp); vec2 q = p * .16, w = vec2(uT * .011, uT * .007); vec2 s = (N(q + w).rg - .5) * .55 + (N(q * 3.3 - w * 2.6).rg - .5) * .42 * near + (N(q * .21 + w * .4).rg - .5) * .35; s += (N(p * vec2(1.3, 2.4) + w * 9.).rg - .5) * uPulse * 1.6; float far = 1. / (1. + t * .0012); s *= .060 * rp * far; vec3 wn = normalize(vec3(s.x, 1., s.y)), R = reflect(d, wn); R.y = abs(R.y) + .002; float fr = .02 + .98 * pow(1. - max(dot(-d, wn), 0.), 5.); vec2 uv = gl_FragCoord.xy / uRes; uv.y = 1. - uv.y; float gl = clamp(-d.y * 9., .12, 1.); vec4 m = vec4(0.); vec2 o = vec2(s.x * .55, s.y * 1.5 * gl); m += texture2D(uRefl, uv + o) * .5; m += texture2D(uRefl, uv + o * 1.7 + vec2(0., .0016)) * .25; m += texture2D(uRefl, uv + o * .4 - vec2(0., .0016)) * .25; vec3 sk = air(normalize(R), .05); m *= uMir; sk = sk * (1. - m.a) + m.rgb;
+        vec3 deep = mix(vec3(.020, .026, .026), vec3(.040, .040, .028), camp) / 3.14159 * E; vec3 wc = mix(deep + dry / 3.14159 * E * .10 * (1. - camp), sk, clamp(fr * 1.05, 0., 1.)); wc += uSunC * pow(max(dot(R, L), 0.), 700.) * 3. * fr; c = mix(c, wc, smoothstep(.45, .62, wet)); }
+      gl_FragColor = vec4(haze(c, d, t), 1.); }` })
+  const g = new THREE.PlaneGeometry(1, 1, 24, 24); { const a = g.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { const f = (v: number) => Math.sign(v) * Math.pow(Math.abs(v) * 2, 3) * 45000; a.setXYZ(i, f(a.getX(i)), 0, -f(a.getY(i))) } } const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = 10; return q
+}

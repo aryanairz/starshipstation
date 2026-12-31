@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@source not "../dist";
+@import "@fontsource-variable/big-shoulders/standard.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow/latin-700.css";
+/* The headline letters again, cut down to the two weights and the characters that are really used: 24 kB instead of 61, so on slow wifi they come with the first words. Any other character still comes from the full font above. */
+@font-face { font-family: "Big Shoulders Variable"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("./fonts/big-shoulders.woff2") format("woff2"); unicode-range: U+20-7E, U+A0, U+A9, U+AE, U+B0, U+B7, U+D7, U+E1, U+E9, U+ED, U+F1, U+F3, U+FA, U+C1, U+C9, U+CD, U+D1, U+D3, U+DA, U+2013, U+2014, U+2018, U+2019, U+201C, U+201D, U+2022, U+2026; }
+
+/* Magenta and blue are the colours of their current site. Magenta is for buttons only. */
+:root {
+  --dusk: #13274a; --night: #0b1730; --ink: #14203a; --paper: #ffffff; --well: #edf1f6; --rule: #ccd5e0; --mute: #52607a;
+  --rose: #b20d6a; --rose-lit: #cf1b80;
+  --g: max(20px, 3vw); --bar: 72px;
+  color-scheme: dark;
+}
+@theme inline {
+  /* Headings, buttons and menus use the letters of the logo. Everything you read uses Barlow, which has the same flat sides. */
+  --font-head: "Big Shoulders Variable", "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+  --font-sans: "Barlow", "DIN Alternate", "Bahnschrift", Arial, sans-serif;
+  --text-t1: clamp(52px, 6.8vw, 108px); --text-t2: clamp(46px, 5.2vw, 84px); --text-t3: clamp(34px, 2.7vw, 40px); --text-t4: 26px;
+  --color-dusk: var(--dusk); --color-night: var(--night); --color-ink: var(--ink); --color-paper: var(--paper); --color-well: var(--well); --color-rule: var(--rule); --color-mute: var(--mute); --color-rose: var(--rose);
+}
+/* `low:` is a phone held sideways: plenty of width, very little height. */
+@custom-variant low (@media (max-height: 480px) and (orientation: landscape));
+/* The 3D view is composed two ways: words beside the picture on a wide window, and under it on a tall one. */
+@custom-variant wide (@media (min-aspect-ratio: 21/20));
+@custom-variant tall (@media not all and (min-aspect-ratio: 21/20));
+/* `flat:` is the same with the browser's own bars on the screen, which leaves about 280 pixels. */
+@custom-variant flat (@media (max-height: 340px) and (orientation: landscape));
+/* `short:` is a small phone held upright. Never together with `low:`. */
+@custom-variant short { @media (max-width: 639px) and (min-height: 481px) and (max-height: 640px), (max-width: 639px) and (max-height: 480px) and (orientation: portrait), (max-width: 299px) { @slot; } }
+@layer base {
+  * { border-color: rgb(255 255 255 / .28); }
+  .on-paper, .on-paper * { border-color: var(--rule); }
+  .on-paper { background: var(--paper); color: var(--ink); color-scheme: light; }
+  html { scroll-padding-top: 96px; background: var(--dusk); }
+  body { font-family: var(--font-sans); font-size: clamp(18px, 1.32vw, 19px); line-height: 1.5; font-weight: 500; color: var(--paper); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, legend, .head { font-family: var(--font-head); font-weight: 900; line-height: .94; letter-spacing: .004em; text-transform: uppercase; }
+  h1, h2 { text-wrap: balance; }
+  p, dd, li { text-wrap: pretty; }
+  h3, legend, .head { font-weight: 800; line-height: 1.05; letter-spacing: .022em; }
+  body:has(dialog[open]) { overflow: hidden; }
+  a, button, summary, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .on-paper :focus-visible { outline-color: var(--ink); }
+  ::selection { background: var(--rose); color: #fff; }
+}
+@layer components {
+/* Some browsers clip a 3D canvas wrongly when something solid lies over part of it. A hair under full opacity avoids that. */
+.over { opacity: .999; }
+.wide { width: 100%; padding-inline: var(--g); }
+/* Fades in when it appears: a page, and slower, the next still picture. */
+.arrive { animation: arrive .18s ease-out both; }
+.dissolve { animation: arrive .6s ease-in-out both; }
+@keyframes arrive { from { opacity: 0; } }
+.shade { text-shadow: 0 1px 16px rgb(11 23 48 / .55), 0 0 3px rgb(11 23 48 / .5); }
+/* small text on a phone held sideways lies right on the bright sky, so the darkness is close around the letters and the picture stays bright */
+@variant low { p.shade, .shade p { text-shadow: 0 0 14px rgb(11 23 48 / .9), 0 0 8px rgb(11 23 48 / .75), 0 0 3px rgb(11 23 48 / .75); } }
+/* The gallery: photos of any shape in rows of equal height, nothing cropped. Each one takes width in proportion to its shape (--r). Two big ones first, then three in a row on a wide window, two on a tablet, one on a phone. */
+.rows { display: flex; flex-wrap: wrap; gap: clamp(8px, 1vw, 16px); }
+.rows img { --h: 15.5vw; flex: var(--r) 1 calc(var(--r) * var(--h)); min-width: 0; max-width: calc(var(--r) * var(--h) * 1.45); height: auto; aspect-ratio: var(--r); object-fit: cover; border-radius: 6px; }
+.rows img:nth-child(-n+2) { --h: 24vw; }
+@media (max-width: 1023px) { .rows img { --h: 22vw !important; } .rows img:first-child { flex-basis: 100%; max-width: none; } }
+@media (max-width: 639px) { .rows img { flex-basis: 100%; max-width: none; } }
+/* Web addresses break anywhere when they are wider than the window. */
+.long { overflow-wrap: break-word; overflow-wrap: anywhere; }
+.link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 26px; border-radius: 6px; background: var(--rose); color: #fff; font-family: var(--font-head); font-size: 22px; font-weight: 800; line-height: 1; letter-spacing: .035em; text-transform: uppercase; text-align: center; transition: background-color .15s, color .15s; }
+.btn.alt { background: #fff; color: var(--ink); }
+.btn.sm { min-height: 44px; padding: 0 17px; font-size: 19.5px; }
+.on-paper .btn.alt { background: var(--well); }
+.btn:disabled { background: var(--well); color: var(--mute); cursor: not-allowed; }
+@media (max-width: 639px) { .btn { padding: 0 20px; } .btn.sm { padding: 0 15px; } }
+@media (max-width: 359px) { .btn.sm { padding: 0 11px; font-size: 17px; } }
+@media (max-width: 299px) { :root { --g: 14px; } .btn.sm { padding: 0 9px; font-size: 16px; } }
+
+.field { width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 6px; background: #fff; color: var(--ink); border: 1px solid #7f8da5 !important; font-size: 18px; font-weight: 500; line-height: 1.4; }
+/* as tall as its text, but never wider than the page, even with a long web address in it */
+textarea.field { field-sizing: content; width: 0; min-width: 100%; min-height: 92px; }
+.field:focus { outline: 3px solid var(--rose); outline-offset: 0; }
+.field::placeholder { color: #6d7a92; }
+.step { width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: var(--well); color: var(--ink); transition: background-color .15s, color .15s; }
+.step:disabled { background: transparent; color: #9aa6b8; cursor: not-allowed; }
+@media (hover: hover) {
+  .link:hover { text-decoration-thickness: 2px; }
+  .btn:not(:disabled):hover { background: var(--rose-lit); }
+  .btn.alt:not(:disabled):hover, .on-paper .btn.alt:not(:disabled):hover { background: var(--rule); }
+  .step:not(:disabled):hover { background: var(--ink); color: #fff; }
+}
+@media (hover: none) { .btn:active, .step:not(:disabled):active { filter: brightness(.88); } }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

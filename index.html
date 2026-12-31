@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#13274a">
+<title>Starship Station</title>
+<meta name="description" content="Starship launch viewing and dry camping on the Rio Grande in Brownsville, Texas, 3.9 miles from the launch pad.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preload" href="./src/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+html,body{background:#13274a;color:#fff;margin:0}
+/* what slow wifi shows until the site takes over. A font of the computer, so nothing has to be downloaded for it. */
+#first{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:28px;padding:20px;text-align:center;font:600 18px/1.5 Arial,sans-serif;animation:come .5s .3s both}
+#first svg{width:min(64vw,300px)}
+#first p{margin:0;max-width:30ch;animation:come .5s 15s both}
+#first a{color:inherit;text-decoration:underline}
+@keyframes come{from{opacity:0;visibility:hidden}}
+</style>
+</head>
+<body>
+<div id="root"><div id="first"><!--logo--><p>This is taking longer than it should. <a href="">Load the page again</a> or try another browser.</p></div></div>
+<!--css-->
+<noscript><style>#first p{display:none}</style><p style="position:fixed;inset:auto 0 12vh;margin:0;padding:20px;text-align:center;font:600 18px/1.5 Arial,sans-serif">Turn on JavaScript in your browser to see this site.</p></noscript>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
