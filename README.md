@@ -27,6 +27,7 @@ The admin page is then at yoursite.com/admin
 | `src/world` | The 3D: ship, tower, launch, sky, river and camp. |
 | `src/world/able.ts` | Decides who gets the 3D view and who gets still pictures. |
 | `public/img/still` | The still pictures of the 3D scenes. |
+| `public/img/share.jpg` | The picture that Facebook, messages and other apps show for a shared link. The words next to it are at the top of `index.html`. |
 | `src/index.css` | Fonts, colors and buttons. |
 | `src/fonts` | The headline font, cut down to weights 800 and 900 and the usual characters so it loads fast, with its license. The full font comes with `npm install`. |
 
