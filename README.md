@@ -38,6 +38,8 @@ The pictures were taken from the 3D view itself. If the 3D changes, they have to
 
 ## Connect Supabase
 
+The address of the project and its publishable key go in `.env`, see `.env.example`. They can stay empty: nothing uses them until the functions below talk to Supabase.
+
 Everything that needs a server is in `src/lib/server.ts`. The rest of the site does not need to know. Right now, what is saved in the admin page stays in that browser, and tickets cannot be ordered online: the tickets page gives the phone number instead of an order form.
 
 | Function | What it has to do |
