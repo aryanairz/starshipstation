@@ -14,7 +14,7 @@ const NAME: Record<string, [string, Record<string, string>]> = {
   rules: ['Rules', { title: 'title', text: 'text', group: 'section' }], photos: ['Gallery', { alt: 'what is in the picture' }],
   'home.intro': ['Home page, first screen', STOP], 'home.view': ['Home page, the view', STOP], 'home.camp': ['Home page, camping', STOP], 'home.road': ['Home page, road closure', STOP], 'home.catch': ['Home page, launch and catch', STOP], 'home.sound': ['Home page, sound', STOP], 'home.tickets': ['Home page, prices', STOP],
   about: ['Home page, about', { title: 'heading', text: 'text' }], 'about.facts': ['Home page, about', { title: 'title', text: 'text' }],
-  reviews: ['Reviews', { title: 'heading', text: 'text' }], 'reviews.ratings': ['Ratings', { score: 'score', text: 'where it is from', link: 'link', note: 'what it is for' }], 'reviews.quotes': ['Guest reviews', { name: 'name', text: 'what they said', from: 'website' }],
+  reviews: ['Reviews', { title: 'heading', text: 'text' }], 'reviews.quotes': ['Guest reviews', { name: 'name', text: 'what they said', from: 'website' }],
   buying: ['Tickets page', { covers: 'what a ticket covers', before: 'before you come' }],
   camping: ['Camping page', { intro: 'text at the top', note: 'note about launches', tent: 'text above the tent sites', rv: 'text above the RV lots', host: 'about the host', here: 'what is here', not: 'what is not here', bring: 'what to bring' }], 'camping.rules': ['Camping rules', { title: 'title', text: 'text' }],
   gallery: ['Gallery', { title: 'heading', note: 'text under the heading' }], waiver: ['Waiver', { title: 'heading', text: 'text', link: 'link to the form', needs: 'what the form asks for', terms: 'what people agree to' }],

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { called, changes, share } from '../lib/changes'
-import { content, mend, save, unread, useContent, type Content, type Photo, type Quote, type Rating, type Rule, type Spot, type Ticket } from '../lib/content'
+import { content, mend, save, unread, useContent, type Content, type Photo, type Quote, type Rule, type Spot, type Ticket } from '../lib/content'
 import { file as pic } from '../lib/file'
 import { keep as session } from '../lib/keep'
 import { server } from '../lib/server'
@@ -110,8 +110,7 @@ function Editor({ site }: { site: string }) {
     </>,
     home: <>{stop('intro', 'First screen')}{stop('view', 'The view')}{stop('camp', 'Camping')}{stop('road', 'Road closure')}{stop('catch', 'Launch and catch')}{stop('sound', 'Sound')}{stop('tickets', 'Prices', 'The price list itself comes from Ticket types.')}
       <Part title="About" text="This is under the 3D view. In the lists, each new line is its own item."><Text label="Heading" value={d.about.title} on={v => up('about', { title: v })} /><Text label="Text" area value={d.about.text} on={v => up('about', { text: v })} /><Titled what="list" items={d.about.facts} on={v => up('about', { facts: v })} /></Part>
-      <Part title="Reviews" text="Only use real reviews. With no ratings and no reviews, this part is hidden."><Text label="Heading" value={d.reviews.title} on={v => up('reviews', { title: v })} /><Text label="Text" area value={d.reviews.text} on={v => up('reviews', { text: v })} /></Part>
-      <Part title="Ratings"><List<Rating> items={d.reviews.ratings} on={v => up('reviews', { ratings: v })} name={r => r.text || 'New rating'} empty="There are no ratings yet." add={{ label: 'Add a rating', make: () => ({ score: '', text: '', link: '' }) }}>{(r, set) => <><div className="grid gap-4 sm:grid-cols-[110px_1fr]"><Text label="Score" value={r.score} on={v => set({ score: v })} /><Text label="Where it is from" value={r.text} on={v => set({ text: v })} /></div><Text label="What it is for" value={r.note ?? ''} on={v => set({ note: v })} /><Text label="Link to the reviews" type="url" value={r.link} on={v => set({ link: v })} /></>}</List></Part>
+      <Part title="Reviews" text="Only use real reviews. With no reviews, this part is hidden."><Text label="Heading" value={d.reviews.title} on={v => up('reviews', { title: v })} /><Text label="Text" area value={d.reviews.text} on={v => up('reviews', { text: v })} /></Part>
       <Part title="Guest reviews" text="These move across the home page. Ten to fifteen works well. Use the guest's own words. You can cut parts out, but do not reword them."><List<Quote> items={d.reviews.quotes} on={v => up('reviews', { quotes: v })} name={q => q.name || 'New review'} empty="There are no reviews yet." add={{ label: 'Add a review', make: () => ({ name: '', text: '', from: '' }) }}>{(q, set) => <><div className="grid gap-4 sm:grid-cols-2"><Text label="Name" value={q.name} on={v => set({ name: v })} placeholder="John D." /><Text label="Website" value={q.from} on={v => set({ from: v })} placeholder="Google" /></div><Text label="What they said" area value={q.text} on={v => set({ text: v })} hint="Quotation marks are added for you." /></>}</List></Part>
     </>,
     rules: <Part title="Rules" text="Rules with the same section are shown together."><Titled what="rule" group items={d.rules} on={all('rules')} /></Part>,

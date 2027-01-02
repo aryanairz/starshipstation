@@ -8,7 +8,6 @@ export type Spot = { id: string; name: string; type: 'tent' | 'rv'; note: string
 /** Rules with the same group are shown together under that heading. */
 export type Rule = { title: string; text: string; group?: string }
 export type Section = { title: string; text: string }
-export type Rating = { score: string; text: string; link: string; note?: string }
 /** text: the guest's own words. Parts can be cut out, but nothing is reworded. */
 export type Quote = { name: string; text: string; from: string }
 /** The privacy policy or the terms. In the text, {phone} turns into the phone number and web addresses turn into links. */
@@ -23,7 +22,7 @@ export type Content = {
   tickets: Ticket[]; spots: Spot[]; rules: Rule[]; photos: Photo[]
   home: { intro: Section; view: Section; camp: Section; road: Section; catch: Section; sound: Section; tickets: Section }
   about: { title: string; text: string; facts: Rule[] }
-  reviews: { title: string; text: string; ratings: Rating[]; quotes: Quote[] }
+  reviews: { title: string; text: string; quotes: Quote[] }
   buying: { covers: string[]; before: string[] }
   camping: { intro: string; note: string; tent: string; rv: string; host: string; here: string[]; not: string[]; bring: string[]; rules: Rule[] }
   gallery: { title: string; note: string }
@@ -33,7 +32,7 @@ export type Content = {
 }
 /** What the site shows until someone saves a change. Taken from thestarshipstation.com, its ticket page, its waiver form and its four Airbnb listings on December 30, 2026. */
 export const START: Content = {
-  v: 8,
+  v: 9,
   notice: { on: false, text: '' },
   launch: { name: 'Starship Flight 17 or 18', date: '2027-01-21', time: '17:45', estimated: true, selling: true, note: 'This date is an estimate. The official launch day has not been announced.', buyLink: '' },
   tickets: [
@@ -90,7 +89,7 @@ export const START: Content = {
   },
   about: {
     title: 'About Starship Station',
-    text: 'A quiet place to camp and watch Starship launch, on the Rio Grande in Brownsville, Texas. Launch events are organized by Maria Pointer.',
+    text: 'A quiet place to camp and watch Starship launch, on the Rio Grande in Brownsville.',
     facts: [
       { title: 'The view', text: '3.9 miles from the launch pad\nBehind the soft checkpoint\nNothing blocks the view' },
       { title: 'On site', text: 'Open gravel lot by the river\nPortable restrooms\nHandwashing station\nLight food and drinks at launch events' },
@@ -101,11 +100,6 @@ export const START: Content = {
   reviews: {
     title: 'Reviews',
     text: 'See what others have to say.',
-    ratings: [
-      { score: '5.0', text: 'Google', note: '', link: 'https://www.google.com/maps?cid=4829894009270089206' },
-      { score: '5.0', text: 'TicketsCandy', note: 'Flight 15', link: 'https://ticketscandy.com/e/spacex-starship-flight-15-launch-viewing-21315' },
-      { score: '5.0', text: 'Airbnb', note: 'Campsite T-01', link: 'https://www.airbnb.com/rooms/1219637724011692431' },
-    ],
     quotes: [
       { name: 'Kenneth S.', text: 'Insane views of Starship from their location. Friendly, accommodating hosts, and plenty of parking.', from: 'Google' },
       { name: 'Anthony L.', text: 'It was a once in a lifetime experience! The team here were fantastic.', from: 'TicketsCandy' },
@@ -212,12 +206,13 @@ const GONE = /^img\/gallery\/(liftoff|night|pad|view|ignition|ship|camp|dock)\.w
 /** Fingerprints of the texts that a newer version replaced, by the version number they came with. Where a saved copy still has that text, nobody changed it, so the newer text is used. */
 const WAS: Record<number, Record<string, number>> = {
   1: { tickets: 608288802, spots: -860040001, rules: 1016743776, 'home.road': -1072495474, 'camping.intro': -1552610409, 'camping.note': -875874153, 'waiver.text': -1179510993, 'waiver.needs': -915086317, 'waiver.terms': 397173097, 'contact.arrive': -1903198595, 'contact.facebook': 7815, 'contact.youtube': 7815, 'gallery.note': 631871992 },
-  2: { rules: 1577805185, 'about.text': 381853930, 'about.facts': -886174267, 'reviews.text': -1246951741, 'reviews.ratings': 1098005997, 'reviews.quotes': 1491549041, 'buying.before': -428249580 },
-  3: { rules: 1577805185, 'about.facts': 1269492089, 'reviews.text': -1246951741, 'reviews.ratings': -1838433997, 'reviews.quotes': 1491549041, 'buying.before': -428249580 },
-  4: { 'reviews.text': -1683687037, 'reviews.ratings': -639439622, 'reviews.quotes': 1154300935 },
+  2: { rules: 1577805185, 'about.text': 381853930, 'about.facts': -886174267, 'reviews.text': -1246951741, 'reviews.quotes': 1491549041, 'buying.before': -428249580 },
+  3: { rules: 1577805185, 'about.facts': 1269492089, 'reviews.text': -1246951741, 'reviews.quotes': 1491549041, 'buying.before': -428249580 },
+  4: { 'reviews.text': -1683687037, 'reviews.quotes': 1154300935 },
   5: { 'reviews.quotes': -743187089 },
   6: { 'reviews.quotes': 1750023636 },
   7: { 'privacy.parts': -1452416100 },
+  8: { 'about.text': -1747705365 },
 }
 const print = (v: unknown) => [...JSON.stringify(v)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)
 /** Brings anything that was saved, by any version of the site, into the form of today: missing parts are filled in, and values that make no sense are put right (see clean.ts). lost: where that happened. */

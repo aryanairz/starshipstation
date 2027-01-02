@@ -25,7 +25,11 @@ export function Say({ text }: { text: string }) {
   const { contact: k } = useContent()
   return <>{text.split('\n').filter(l => l.trim()).map((l, i) => <p key={i}>{l.split(/(https?:\/\/\S+|\{phone\})/).map((s, j) => s === '{phone}' ? <a key={j} className="link whitespace-nowrap font-[600]" href={tel(k.phone)}>{k.phone}</a> : /^https?:/.test(s) ? <Out key={j} className="link long" href={s}>{s.replace(/^https?:\/\/(www\.)?/, '')}</Out> : s)}</p>)}</>
 }
+/** Starts a new line after every sentence, so a rule can be read one step at a time. Short forms such as St. or Dr. do not end a sentence. */
+export const steps = (t: string) => t.replace(/(\S+[.!?]) +(?=[A-Z{])/g, (all, word) => /^(St|Dr|Mr|Mrs|Ms|Jr|[A-Z])\.$/.test(word) ? all : word + '\n')
+/** A group of facts: a strong line, and the heading under it. */
+export const GROUP = 'border-t-[3px] !border-ink pt-4'
 /** Short lines with a rule between them. */
 export const Lines = ({ list, className }: { list: string[]; className?: string }) => <ul className={cx('border-b', className)}>{list.map((t, i) => <li key={i} className="border-t py-3">{t}</li>)}</ul>
-/** Names on the left, what they mean on the right. */
-export const Facts = ({ list, className }: { list: Rule[]; className?: string }) => <dl className={cx('border-b', className)}>{list.map((r, i) => <div key={i} className="grid gap-x-8 gap-y-1.5 border-t py-4 sm:grid-cols-[190px_1fr]"><dt className="head pt-[3px] text-[23px]">{r.title}</dt><dd>{r.text}</dd></div>)}</dl>
+/** Names on the left, what they mean on the right. On a phone the name stands on top. */
+export const Facts = ({ list, className }: { list: Rule[]; className?: string }) => <dl className={className}>{list.map((r, i) => <div key={i} className="grid gap-x-8 gap-y-1.5 border-t py-5 first:border-t-0 sm:grid-cols-[190px_1fr]"><dt className="text-[22px] font-[700] leading-[1.35]">{r.title}</dt><dd className="grid max-w-[62ch] gap-2"><Say text={steps(r.text)} /></dd></div>)}</dl>

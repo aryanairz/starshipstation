@@ -1,5 +1,5 @@
 /* Checks everything that was saved before the site uses it. One value of the wrong kind, such as a launch date that is a number, used to blank every page. Now a text falls back to the original one, and a date, a price or a list item that makes no sense is left out. The admin page then says where. */
-import type { Content, Photo, Quote, Rating, Rule, Spot, Ticket } from './content'
+import type { Content, Photo, Quote, Rule, Spot, Ticket } from './content'
 type Bag = Record<string, unknown>
 const bag = (v: unknown): v is Bag => !!v && typeof v === 'object' && !Array.isArray(v), KINDS = ['adult', 'kid', 'vehicle', 'night']
 /** 2027-01-21, and only if that day exists. The rest of a longer time stamp is cut off. */
@@ -23,7 +23,6 @@ export function clean(c: Content, start: Content): { c: Content; lost: string[] 
     spots: (v, at) => list<Spot>(v, at, (x, i) => ({ id: id(x.id, i), name: text(x.name, at), type: x.type === 'rv' || x.type === 'tent' ? x.type : miss(at, 'tent' as const), note: text(x.note, at), link: text(x.link, at), open: yes(x.open, at, false), ...some(x, at, ['guests', 'pets', 'out', 'rating']) })),
     photos: (v, at) => list<Photo>(v, at, x => typeof x.src === 'string' && x.src ? { src: x.src, alt: text(x.alt, at), ...(num(x.w) && num(x.h) ? { w: num(x.w)!, h: num(x.h)! } : {}) } : null),
     rules: (v, at) => list(v, at, rule(at)), 'about.facts': (v, at) => list(v, at, rule(at)), 'camping.rules': (v, at) => list(v, at, rule(at)), 'privacy.parts': (v, at) => list(v, at, rule(at)), 'terms.parts': (v, at) => list(v, at, rule(at)),
-    'reviews.ratings': (v, at) => list<Rating>(v, at, x => ({ score: text(x.score, at), text: text(x.text, at), link: text(x.link, at), ...some(x, at, ['note']) })),
     // reviews saved by older versions: the first ones had no website, and the ones marked as not exact were in someone else's words, so they are left out
     'reviews.quotes': (v, at) => list<Quote>(Array.isArray(v) ? v.filter(x => !bag(x) || x.exact !== false) : v, at, x => ({ name: text(x.name ?? x.who, at), text: text(x.text, at), from: text(x.from, at) })),
   }
